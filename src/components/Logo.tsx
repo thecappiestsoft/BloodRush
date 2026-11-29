@@ -15,7 +15,7 @@ export function Logo({ small }: { small?: boolean }) {
   );
 }
 export function Footer() {
-  return <footer className="footer">© 2026 CappySoft.pl</footer>;
+  return <footer className="footer"><a href="https://cappysoft.pl" target="_blank" rel="noopener" style={{ color: 'inherit', textDecoration: 'none' }}>© 2026 CappySoft.pl</a></footer>;
 }
 
 /** Przełącznik języka PL | EN. */
