@@ -1,5 +1,7 @@
 # BLOOD RUSH: Misja Krwiobieg
 
+🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [Blood Rush na CappySoft.pl](https://cappysoft.pl/2026/11/08/blood-rush/)
+
 Dynamiczna gra edukacyjna w stylu „mikrogier” (seria bardzo krótkich zadań na czas) o **krwi, krwinkach, grupach krwi, sercu i układzie krwionośnym człowieka**. Przeznaczona do pracy na lekcji biologii – w szkole podstawowej (kl. 7–8), liceum i technikum.
 
 Działa w przeglądarce, **bez logowania, bez serwera i bez internetu** (po zbudowaniu). Ustawienia, baza zadań, wyniki i odznaki zapisują się lokalnie na urządzeniu.
