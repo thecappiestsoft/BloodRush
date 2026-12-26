@@ -7,6 +7,7 @@ import { Cell } from '../common/Cell';
 import { useDragTap } from '../common/useDragTap';
 import { useMistakes } from '../common/hooks';
 import { sfx } from '../../engine/sound';
+import { useNarrow } from '../../utils/phone';
 
 type Token = { id: string; kind: 'plt' | 'rbc' | 'wbc' | 'fib' | 'vaso'; label: string };
 
@@ -25,6 +26,8 @@ export default function PlugWound(p: MiniGameProps) {
   ]));
   const [used, setUsed] = useState<string[]>([]);
   const mistake = useMistakes(p, 1);
+  const [bad, setBad] = useState<string | null>(null);
+  const fail = (id: string, why: string) => { setBad(id); setTimeout(() => setBad(null), 500); mistake(why); };
   const plts = used.filter((u) => u.startsWith('plt')).length;
   const vasoDone = used.includes('vaso');
   const fibDone = used.includes('fib');
@@ -32,10 +35,9 @@ export default function PlugWound(p: MiniGameProps) {
   const { itemProps, targetProps, selected, ghost } = useDragTap((id) => {
     const t = tokens.find((x) => x.id === id)!;
     if (used.includes(id)) return;
-    const fail = (msg: string) => mistake(msg);
-    if (t.kind === 'rbc' || t.kind === 'wbc') return fail(tr(`${t.label} nie tworzy czopu – czop płytkowy budują trombocyty.`, `An ${t.label.toLowerCase()} does not form a plug – the platelet plug is built by thrombocytes.`));
-    if (needVaso && !vasoDone && t.kind !== 'vaso') return fail(tr('Pierwsza reakcja to skurcz uszkodzonego naczynia – zmniejsza wypływ krwi.', 'The first response is constriction of the damaged vessel – it reduces blood loss.'));
-    if (t.kind === 'fib' && plts < nPlt) return fail(tr('Najpierw czop płytkowy, potem sieć włóknika go wzmacnia.', 'Platelet plug first – then the fibrin mesh strengthens it.'));
+    if (t.kind === 'rbc' || t.kind === 'wbc') return fail(id, tr(`${t.label} nie tworzy czopu – czop płytkowy budują trombocyty.`, `An ${t.label.toLowerCase()} does not form a plug – the platelet plug is built by thrombocytes.`));
+    if (needVaso && !vasoDone && t.kind !== 'vaso') return fail(id, tr('Pierwsza reakcja to skurcz uszkodzonego naczynia – zmniejsza wypływ krwi.', 'The first response is constriction of the damaged vessel – it reduces blood loss.'));
+    if (t.kind === 'fib' && plts < nPlt) return fail(id, tr('Najpierw czop płytkowy, potem sieć włóknika go wzmacnia.', 'Platelet plug first – then the fibrin mesh strengthens it.'));
     sfx('pop');
     const next = [...used, id];
     setUsed(next);
@@ -49,7 +51,7 @@ export default function PlugWound(p: MiniGameProps) {
           tr('Hemostaza: skurcz naczynia → czop płytkowy → krzepnięcie (fibrynogen → włóknik).', 'Haemostasis: vessel constriction → platelet plug → clotting (fibrinogen → fibrin).')),
       });
     }
-  });
+  }, useNarrow() ? 'wound' : null);
 
   const iconFor = (k: Token['kind']) =>
     k === 'plt' ? <Cell kind="platelet" size={34} /> : k === 'rbc' ? <Cell kind="rbc" size={34} /> : k === 'wbc' ? <Cell kind={'neutrophil' as CellKind} size={34} /> : k === 'fib' ? <span className="tok-ico">〰️</span> : <span className="tok-ico">↔️</span>;
@@ -72,7 +74,7 @@ export default function PlugWound(p: MiniGameProps) {
       </div>
       <div className="tray">
         {tokens.filter((t) => !used.includes(t.id)).map((t) => (
-          <button key={t.id} className={`chip token ${selected === t.id ? 'selected' : ''}`} {...itemProps(t.id)}>
+          <button key={t.id} className={`chip token ${selected === t.id ? 'selected' : ''} ${bad === t.id ? 'shake bad-ring' : ''}`} {...itemProps(t.id)}>
             {iconFor(t.kind)} {t.label}
           </button>
         ))}

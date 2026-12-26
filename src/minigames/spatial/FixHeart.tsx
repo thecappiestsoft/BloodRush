@@ -6,6 +6,7 @@ import { lv } from '../../utils/level';
 import { HEART_PARTS, HEART_VIEW, heartPartsFor } from '../../data/content';
 import { DiagramBox, HeartSvg, pct } from '../common/Diagrams';
 import { sfx } from '../../engine/sound';
+import { useNarrow } from '../../utils/phone';
 
 /** Napraw serce: podpisy są pomieszane – zamieniaj je miejscami, aż wszystko będzie poprawne. */
 export default function FixHeart(p: MiniGameProps) {
@@ -22,6 +23,7 @@ export default function FixHeart(p: MiniGameProps) {
   const [labels, setLabels] = useState(task.labels);
   const [sel, setSel] = useState<number | null>(null);
   const [done, setDone] = useState(false);
+  const narrow = useNarrow();
   const click = (i: number) => {
     if (done) return;
     if (sel === null) { setSel(i); return; }
@@ -43,13 +45,18 @@ export default function FixHeart(p: MiniGameProps) {
       <div className="narrow">
         <DiagramBox view={HEART_VIEW} svg={<HeartSvg />}>
           {task.parts.map((x, i) => (
-            <button key={x.id} className={`slot swap ${sel === i ? 'selected' : ''} ${labels[i] === x.id ? 'correct-place' : ''}`}
+            <button key={x.id} className={`slot swap ${narrow ? 'dot' : ''} ${sel === i ? 'selected' : ''} ${labels[i] === x.id ? 'correct-place' : ''}`}
               style={{ left: pct(x.anchor.x, HEART_VIEW.w), top: pct(x.anchor.y, HEART_VIEW.h) }} onClick={() => click(i)}>
-              {name(labels[i])}
+              {narrow ? i + 1 : name(labels[i])}
             </button>
           ))}
         </DiagramBox>
       </div>
+      {narrow && (
+        <div className="tray">
+          {task.parts.map((x, i) => <button key={x.id} className={`chip numbered ${sel === i ? 'selected' : ''} ${labels[i] === x.id ? 'good' : ''}`} onClick={() => click(i)}><b>{i + 1}</b>{name(labels[i])}</button>)}
+        </div>
+      )}
     </div>
   );
 }

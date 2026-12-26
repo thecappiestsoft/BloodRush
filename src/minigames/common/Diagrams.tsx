@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, CSSProperties } from 'react';
 import { tr } from '../../i18n';
 import { CIRC_VIEW, HEART_PARTS, HEART_VIEW, type DiagramPart } from '../../data/content';
 
@@ -161,7 +161,7 @@ export function CircSvg({ highlight }: { highlight?: string | null }) {
 /** Kontener z rysunkiem i nakładkami pozycjonowanymi w procentach. */
 export function DiagramBox({ view, svg, children, className }: { view: { w: number; h: number }; svg: ReactNode; children?: ReactNode; className?: string }) {
   return (
-    <div className={`diagram-box ${className ?? ''}`} style={{ aspectRatio: `${view.w} / ${view.h}` }}>
+    <div className={`diagram-box ${className ?? ''}`} style={{ aspectRatio: `${view.w} / ${view.h}`, '--ar': view.w / view.h } as CSSProperties}>
       {svg}
       {children}
     </div>

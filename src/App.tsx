@@ -11,6 +11,7 @@ import { MainMenu } from './components/MainMenu';
 import { Summary } from './components/Summary';
 import { AchievementsView } from './components/AchievementsView';
 import { ClassChallenge } from './components/ClassChallenge';
+import { classRoom } from './room/host';
 import { Footer, Logo } from './components/Logo';
 import { TeacherPanel } from './teacher/TeacherPanel';
 
@@ -40,6 +41,8 @@ export default function App() {
     return () => mq.removeEventListener?.('change', h);
   }, []);
   const reduceMotion = !settings.animations || sysReduce;
+  // po odświeżeniu strony wraca otwarty pokój klasowy; bez niego nic się nie łączy
+  useEffect(() => { void classRoom.resume().then((open) => { if (open) setScreen('class'); }); }, []);
 
   const update = useCallback((p: Partial<Settings>) => {
     if (p.lang) {

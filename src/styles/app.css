@@ -13,3 +13,5 @@
 @import './teacher.css';
 @import './responsive.css';
 @import './header-controls.css';
+@import '../room/room.css';
+@import './phone.css';

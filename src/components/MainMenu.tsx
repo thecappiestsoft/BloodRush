@@ -1,4 +1,5 @@
-import { Play, GraduationCap, Volume2, VolumeX, Award, Zap, Infinity as Inf, Skull, BookOpen, Users, Minus, Plus, Timer } from 'lucide-react';
+import { useNarrow } from '../utils/phone';
+import { Play, GraduationCap, Volume2, VolumeX, Award, Zap, Infinity as Inf, Skull, BookOpen, Users, Minus, Plus, Timer, Smartphone } from 'lucide-react';
 import { tr } from '../i18n';
 import type { Level, Mode } from '../types';
 import type { Settings } from '../engine/settings';
@@ -11,7 +12,7 @@ const MODES = [
   M('marathon', Inf, ['Maraton', 'Marathon'], ['20, 30 lub 50 minigier – pobij rekord!', '20, 30 or 50 mini-games – beat your record!']),
   M('boss', Skull, ['Boss Rush', 'Boss Rush'], ['Coraz trudniej, a na końcu finał „Wielki Krwiobieg”.', 'Harder and harder, ending with “The Great Circulation” final.']),
   M('learn', BookOpen, ['Nauka', 'Learning'], ['Bez presji czasu, z wyjaśnieniami.', 'No time pressure, with explanations.']),
-  M('class', Users, ['Wyzwanie klasowe', 'Class challenge'], ['Gracze kolejno przy jednym stanowisku – ranking.', 'Players take turns at one computer – leaderboard.']),
+  M('class', Users, ['Wyzwanie klasowe', 'Class challenge'], ['Ranking klasy: wszyscy naraz na telefonach albo kolejno przy jednym stanowisku.', 'Class leaderboard: all at once on phones, or in turns at one computer.']),
 ];
 
 export function MainMenu({ settings, update, mode, setMode, onStart, onTeacher, onAchievements, eligibleCount }: {
@@ -25,6 +26,7 @@ export function MainMenu({ settings, update, mode, setMode, onStart, onTeacher, 
   eligibleCount: (l: Level) => number;
 }) {
   const count = eligibleCount(settings.level);
+  const narrow = useNarrow();
   return (
     <div className="menu">
       <div className="menu-top">
@@ -34,6 +36,7 @@ export function MainMenu({ settings, update, mode, setMode, onStart, onTeacher, 
         </div>
         <Logo />
         <p className="tagline">{tr(<>Laboratorium Krwi zgłasza <b>awarię systemu krwionośnego</b>. Tylko Ty możesz ją naprawić!</>, <>The Blood Lab reports a <b>circulatory system failure</b>. Only you can fix it!</>)}</p>
+        {narrow && <button className="btn" onClick={() => { location.hash = 'dolacz'; }}><Smartphone aria-hidden /> {tr('Dołącz telefonem', 'Join with a phone')}</button>}
       </div>
 
       <section className="menu-section" aria-labelledby="lvl-h">
@@ -89,6 +92,7 @@ export function MainMenu({ settings, update, mode, setMode, onStart, onTeacher, 
       )}
 
       <div className="menu-bottom">
+        {!narrow && <button className="btn ghost" onClick={() => { location.hash = 'dolacz'; }}><Smartphone aria-hidden /> {tr('Dołącz telefonem', 'Join with a phone')}</button>}
         <button className="btn ghost" onClick={onTeacher}><GraduationCap aria-hidden /> {tr('Panel nauczyciela', 'Teacher panel')}</button>
         <button className="btn ghost" onClick={onAchievements}><Award aria-hidden /> {tr('Odznaki i wyniki', 'Badges & scores')}</button>
         <div className="sound-ctrl">

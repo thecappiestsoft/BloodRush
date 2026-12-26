@@ -4,7 +4,7 @@
 
 Dynamiczna gra edukacyjna w stylu „mikrogier” (seria bardzo krótkich zadań na czas) o **krwi, krwinkach, grupach krwi, sercu i układzie krwionośnym człowieka**. Przeznaczona do pracy na lekcji biologii – w szkole podstawowej (kl. 7–8), liceum i technikum.
 
-Działa w przeglądarce, **bez logowania, bez serwera i bez internetu** (po zbudowaniu). Ustawienia, baza zadań, wyniki i odznaki zapisują się lokalnie na urządzeniu.
+Działa w przeglądarce, **bez logowania, bez serwera i bez internetu** (po zbudowaniu). Internetu wymaga tylko gra całej klasy na telefonach. Ustawienia, baza zadań, wyniki i odznaki zapisują się lokalnie na urządzeniu.
 
 © 2026 CappySoft.pl
 
@@ -56,7 +56,13 @@ Podgląd zbudowanej wersji: `npm run preview`.
 npm test
 ```
 
-Sprawdza m.in. punktację i COMBO, zasady zgodności grup krwi, losowanie bez powtórzeń z rzędu, limity powtórzeń, filtry kategorii/typów, tryb Boss Rush i import/eksport bazy zadań.
+Sprawdza m.in. punktację i COMBO, zasady zgodności grup krwi, losowanie bez powtórzeń z rzędu, limity powtórzeń, filtry kategorii/typów, tryb Boss Rush, import/eksport bazy zadań i liczenie wyników z telefonów.
+
+```bash
+npm run test:room
+```
+
+Po zbudowaniu gry sprawdza w Chrome, przez lokalny serwer i bez internetu, wyzwanie na telefonach (także 60 osób naraz) oraz to, czy każda minigra mieści się na ekranie telefonu.
 
 ---
 
@@ -87,7 +93,23 @@ W menu głównym (krok 3) gracz lub nauczyciel ustawia czas przyciskami **− / 
 | **Maraton** | 20, 30 lub 50 minigier – walka o rekord. |
 | **Boss Rush** | Coraz trudniejsze zadania, na końcu finał **„Wielki Krwiobieg”** (4 etapy łączące różne mechaniki). |
 | **Nauka** | Bez limitu czasu; po każdym zadaniu dłuższe wyjaśnienie i przycisk „Dalej”. |
-| **Wyzwanie klasowe** | Gracze kolejno przy jednym stanowisku, **te same zadania dla wszystkich**, ranking na końcu. |
+| **Wyzwanie klasowe** | Kolejno przy jednym stanowisku albo **na telefonach, wszyscy naraz**. Te same zadania dla wszystkich, ranking na końcu. |
+
+## Gra na telefonach
+
+Wyzwanie klasowe ma dwa sposoby gry: **przy jednym stanowisku** (kolejno, bez internetu) i **na telefonach, wszyscy naraz** (do 80 osób, sprawdzone przy 60).
+
+1. Wybierz „Wyzwanie klasowe” → „Na telefonach, wszyscy naraz” → otwórz pokój. Na ekranie pojawi się kod QR, adres i kod pokoju.
+2. Uczniowie skanują kod QR albo otwierają stronę gry i wybierają „Dołącz telefonem”. Nie zakładają kont i niczego nie wpisują poza kodem – każda osoba dostaje wylosowany pseudonim.
+3. Po starcie wszyscy rozwiązują te same minigry we własnym tempie, a na ekranie klasy widać ranking na żywo. Potem jest podium i lista zadań, które poszły klasie najgorzej. Swoje miejsce każda osoba widzi tylko u siebie.
+
+Poziom, czas, punktacja, kategorie i baza zadań są takie, jakie ustawiono w panelu nauczyciela. Odświeżenie strony nie kasuje wyników: telefon wraca do swojego zadania, a ekran klasy do gry.
+
+**Prywatność i ograniczenia.** Dopóki nikt nie otworzy pokoju, gra nie łączy się z internetem. Pokój wymaga internetu: zaszyfrowane wiadomości (pseudonim i wyniki) przechodzą przez publiczne serwery pośredniczące, które ich nie zapisują i nie mogą odczytać. Szkolna sieć może blokować takie połączenia – wtedy zostaje gra przy jednym stanowisku. Zasady są sprawdzane na komputerze nauczyciela, ale telefon sam ocenia odpowiedzi, więc to zabawa, a nie sprawdzian. Połączenie zapewnia CappyRoom (`kapi-room.js`, licencja MIT).
+
+## Minigry na małym ekranie
+
+Na ekranie węższym niż 640 px (telefon, także w grze jednoosobowej) minigry mają osobny układ: jedno stuknięcie zamiast przeciągania, jedna karta naraz przy sortowaniu, numerowane punkty zamiast podpisów na schemacie i wszystko na jednym ekranie bez przewijania (od 320×568). „Znikające podpisy” nie są losowane na telefonach, bo podpisy zasłaniałyby rysunek.
 
 ## Minigry (33 + finał)
 
@@ -158,6 +180,7 @@ index.html              GOTOWA GRA (generowana przez `npm run build`) – publik
 package.json            zależności i polecenia (dev, build, preview, test)
 vite.config.ts          konfiguracja budowania (źródła w src/, wynik → index.html)
 tests/logic.test.ts     testy logiki (npm test)
+tests/room/             testy gry na telefonach (npm run test:room)
 src/
   index.html            szablon strony (punkt wejścia Vite)
   main.tsx              start aplikacji
@@ -192,6 +215,7 @@ src/
     content.ts            schematy serca i krążenia, droga krwi, opisy krwinek, kryteria
     catalog.ts            poziomy, kategorie, typy minigier, trudności
   components/           ekrany: menu, podsumowanie, odznaki, wyzwanie klasowe, logo i przełączniki
+  room/                 wyzwanie na telefonach: ekran klasy, ekran ucznia, liczenie wyników, CappyRoom
   teacher/              panel nauczyciela i edytor bazy zadań
   styles/               wygląd (app.css importuje pozostałe pliki w ustalonej kolejności)
     base.css              kolory obu motywów (zmienne CSS), czcionki, podstawy
@@ -202,8 +226,9 @@ src/
     pages.css             podsumowanie, odznaki, rankingi
     teacher.css           panel nauczyciela
     responsive.css        telefony/tablety, ograniczenie ruchu
+    phone.css             minigry na telefonie: jedno stuknięcie, bez przewijania
     header-controls.css   wybór czasu, przełączniki motywu i języka
-  utils/                losowanie z ziarnem, pomocnik poziomów
+  utils/                losowanie z ziarnem, pomocnik poziomów, rozpoznanie wąskiego ekranu (phone.ts)
 ```
 
 ### Gdzie co zmienić

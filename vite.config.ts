@@ -28,11 +28,20 @@ function generatedBanner(): Plugin {
   };
 }
 
+/** CappyRoom (kapi-room.js) to zwykły skrypt do <script>. Plik zostaje bez zmian, a tu dostaje eksport, żeby dało się go zaimportować. */
+function cappyRoom(): Plugin {
+  return {
+    name: 'cappy-room',
+    enforce: 'pre',
+    transform: (code, id) => (/kapi-room\.js$/.test(id) ? { code: `const module = undefined;\n${code}\nexport default globalThis.CappyRoom;`, map: null } : null),
+  };
+}
+
 export default defineConfig({
   root: 'src',
   base: './',
   publicDir: false,
-  plugins: [react(), viteSingleFile(), generatedBanner()],
+  plugins: [cappyRoom(), react(), viteSingleFile(), generatedBanner()],
   build: {
     outDir: '..', // = folder główny projektu
     emptyOutDir: false, // NIE czyść folderu głównego – zapisz tylko index.html

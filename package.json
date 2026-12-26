@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
+    "test:room": "node tests/room/room-test.cjs",
     "test": "esbuild tests/logic.test.ts --bundle --platform=node --jsx=automatic --log-level=warning --outfile=node_modules/.cache/logic.test.cjs && node node_modules/.cache/logic.test.cjs"
   },
   "dependencies": {

@@ -5,6 +5,7 @@ import { pick } from '../../utils/random';
 import { HEART_VIEW } from '../../data/content';
 import { DiagramBox, HeartSvg, pct } from '../common/Diagrams';
 import { heartPart } from '../../data/content';
+import { useNarrow } from '../../utils/phone';
 
 const VALVES = ['z3', 'z2', 'zpp', 'za'];
 /** Pozycje przełączników (obok rysunku), połączone linią z zastawką. */
@@ -22,6 +23,9 @@ export default function Valves(p: MiniGameProps) {
     if (VALVES.every((v) => s[v] === correct[v])) s.za = !s.za;
     return s;
   });
+  const narrow = useNarrow();
+  const label = (v: string) => <>{state[v] ? tr('OTWARTA', 'OPEN') : tr('ZAMKNIĘTA', 'CLOSED')}<small>{heartPart(v).name.replace('Zastawka ', '').replace(/ valve$/, '')}</small></>;
+  const flip = (v: string) => setState((s) => ({ ...s, [v]: !s[v] }));
   const check = () => {
     const ok = VALVES.every((v) => state[v] === correct[v]);
     p.onDone({
@@ -36,18 +40,18 @@ export default function Valves(p: MiniGameProps) {
       <p className="prompt">{tr('Faza', 'Phase')}: <b>{phase === 'systole' ? tr('SKURCZ KOMÓR', 'VENTRICLES CONTRACT') : tr('ROZKURCZ KOMÓR (napełnianie)', 'VENTRICLES RELAX (filling)')}</b>. {tr('Kliknij zastawki, aby ustawić je jako otwarte/zamknięte, potem „Gotowe”.', 'Click the valves to set them open/closed, then “Done”.')}</p>
       <div className="valves-layout">
         <DiagramBox view={HEART_VIEW} svg={<HeartSvg valveState={state} leaders={VALVES.map((v) => ({ x1: TOGGLE_POS[v].x, y1: TOGGLE_POS[v].y, x2: heartPart(v).anchor.x, y2: heartPart(v).anchor.y }))} />}>
-          {VALVES.map((v) => {
+          {VALVES.map((v, i) => {
             const part = heartPart(v);
             return (
-              <button key={v} className={`valve-toggle ${state[v] ? 'open' : 'closed'}`} style={{ left: pct(TOGGLE_POS[v].x, HEART_VIEW.w), top: pct(TOGGLE_POS[v].y, HEART_VIEW.h) }}
-                onClick={() => setState((s) => ({ ...s, [v]: !s[v] }))} aria-label={`${part.name}: ${state[v] ? tr('otwarta', 'open') : tr('zamknięta', 'closed')}`}>
-                {state[v] ? tr('OTWARTA', 'OPEN') : tr('ZAMKNIĘTA', 'CLOSED')}
-                <small>{part.name.replace('Zastawka ', '').replace(/ valve$/, '')}</small>
+              <button key={v} className={`valve-toggle ${narrow ? 'dot' : ''} ${state[v] ? 'open' : 'closed'}`} style={{ left: pct(TOGGLE_POS[v].x, HEART_VIEW.w), top: pct(TOGGLE_POS[v].y, HEART_VIEW.h) }}
+                onClick={() => flip(v)} aria-label={`${part.name}: ${state[v] ? tr('otwarta', 'open') : tr('zamknięta', 'closed')}`}>
+                {narrow ? i + 1 : label(v)}
               </button>
             );
           })}
         </DiagramBox>
       </div>
+      {narrow && <div className="toggles">{VALVES.map((v, i) => <button key={v} className={state[v] ? 'open' : 'closed'} aria-pressed={state[v]} onClick={() => flip(v)}><b>{i + 1}</b><span>{label(v)}</span></button>)}</div>}
       <button className="btn big primary" onClick={check}>{tr('Gotowe', 'Done')} ✓</button>
     </div>
   );

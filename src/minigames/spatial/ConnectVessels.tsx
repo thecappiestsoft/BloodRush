@@ -7,6 +7,7 @@ import { cycleFor, cycleWindow } from '../../data/content';
 import { useDragTap } from '../common/useDragTap';
 import { useMistakes } from '../common/hooks';
 import { sfx } from '../../engine/sound';
+import { useNarrow } from '../../utils/phone';
 
 /** Połącz naczynia: wstaw brakujące odcinki „rurociągu”, aby krew popłynęła. */
 export default function ConnectVessels(p: MiniGameProps) {
@@ -21,6 +22,10 @@ export default function ConnectVessels(p: MiniGameProps) {
   const [filled, setFilled] = useState<(string | null)[]>(() => task.middle.map(() => null));
   const [shake, setShake] = useState<number | null>(null);
   const mistake = useMistakes(p, 1);
+  const narrow = useNarrow();
+  const [picked, setPicked] = useState<number | null>(null);
+  /** telefon: ogniwo do uzupełnienia – wskazane albo pierwsze puste */
+  const active = !narrow ? -1 : picked !== null && !filled[picked] ? picked : filled.findIndex((x) => !x);
   const { itemProps, targetProps, selected, ghost } = useDragTap((piece, slot) => {
     const i = Number(slot);
     if (filled[i]) return;
@@ -35,7 +40,7 @@ export default function ConnectVessels(p: MiniGameProps) {
       setTimeout(() => setShake(null), 400);
       mistake(tr(`W tym miejscu: ${task.middle[i]}.`, `This section is: ${task.middle[i]}.`));
     }
-  });
+  }, active >= 0 ? String(active) : null);
   const flowing = filled.every(Boolean);
   return (
     <div className="mg">
@@ -45,7 +50,7 @@ export default function ConnectVessels(p: MiniGameProps) {
         {task.middle.map((_, i) => (
           <div key={i} className="pipe-seg">
             <span className="pipe" aria-hidden />
-            <button className={`pipe-node slot ${filled[i] ? 'filled' : ''} ${shake === i ? 'shake' : ''} ${selected ? 'armed' : ''}`} disabled={!!filled[i]} {...targetProps(String(i))} aria-label={filled[i] ?? tr(`Brakujący odcinek ${i + 1}`, `Missing section ${i + 1}`)}>
+            <button className={`pipe-node slot ${filled[i] ? 'filled' : ''} ${shake === i ? 'shake' : ''} ${selected ? 'armed' : ''} ${active === i ? 'active' : ''}`} disabled={!!filled[i]} {...targetProps(String(i))} {...(narrow ? { onClick: () => setPicked(i) } : {})} aria-label={filled[i] ?? tr(`Brakujący odcinek ${i + 1}`, `Missing section ${i + 1}`)}>
               {filled[i] ?? '?'}
             </button>
           </div>

@@ -9,6 +9,7 @@ import { validateBank } from '../src/engine/bank';
 import { DEFAULT_BANK_EN } from '../src/data/questions.en';
 import { SORT_SETS } from '../src/data/questions';
 import { setLang } from '../src/i18n';
+import { addBatch, cleanEntry, cleanTask, emptyProgress, hardest, ranking, rulesOf } from '../src/room/progress';
 
 let fails = 0;
 const ok = (cond: boolean, msg: string) => { if (!cond) { fails++; console.log('✗', msg); } else console.log('✓', msg); };
@@ -89,6 +90,23 @@ for (const l of ['primary', 'highschool', 'technical'] as const) {
 ok(MINIGAMES.every((g) => typeof g.name === 'string' && !/[ąćęłńóśźż]/i.test(g.name)), 'EN: nazwy minigier po angielsku');
 setLang('pl');
 ok(MINIGAMES.find((g) => g.id === 'catch-rbc')!.name === 'Złap erytrocyty', 'PL: powrót do polskich nazw');
+
+// wyzwanie klasowe na telefonach
+{
+  const rounds = buildRounds(S, 'class', 'highschool', 6, DEFAULT_BANK, 7), rules = rulesOf(S), task = { rounds, rules };
+  const good = { s: 1, o: 0, t: 900, m: 0 } as const, badE = { s: 0, o: 0, t: 900, m: 1 } as const;
+  const one = addBatch(emptyProgress('A'), 0, [good, good, good, badE], task), two = addBatch(addBatch(emptyProgress('A'), 0, [good, good], task), 0, [good, good, good, badE], task);
+  ok(one.score === two.score && one.log.length === 4 && two.log.length === 4, 'pokój: powtórzona paczka wyników niczego nie dubluje');
+  ok(addBatch(emptyProgress('A'), 2, [good], task).log.length === 0, 'pokój: wyniku nie da się dopisać z przeskokiem');
+  ok(addBatch(emptyProgress('A'), 0, Array(20).fill(good), task).log.length === rounds.length, 'pokój: najwyżej tyle wyników, ile zadań');
+  ok(one.best === 3 && one.streak === 0 && one.ok === 3, 'pokój: seria liczona jak w zwykłej grze');
+  ok(cleanEntry({ s: 1, o: 1, t: 1, m: 0 }) === null && cleanEntry({ s: 1, o: 0, t: -1, m: 0 }) === null && cleanEntry(null) === null && !!cleanEntry(good), 'pokój: błędne wpisy odrzucone');
+  const r = ranking({ a: one, b: { ...one, name: 'B' }, c: { ...emptyProgress('C'), log: [badE] }, d: emptyProgress('D') });
+  ok(r.length === 3 && r[0].place === 1 && r[1].place === 1 && r[2].place === 3, 'pokój: takie same wyniki mają to samo miejsce');
+  ok(hardest({ a: one, b: one }, 6)[0].i === 3, 'pokój: najtrudniejsze zadanie');
+  const known = (id: string) => MINIGAMES.some((g) => g.id === id), T = { run: 'x', lang: 'pl', level: 'highschool', rounds, rules, bank: null };
+  ok(!!cleanTask(JSON.parse(JSON.stringify(T)), known) && !cleanTask({ ...T, rounds: [{ ...rounds[0], gameId: 'brak' }] }, known) && !cleanTask({ ...T, rules: {} }, known), 'pokój: zestaw zadań sprawdzany przed grą');
+}
 
 console.log(fails ? `\n${fails} BŁĘDÓW` : '\nWSZYSTKIE TESTY ZALICZONE');
 process.exit(fails ? 1 : 0);
