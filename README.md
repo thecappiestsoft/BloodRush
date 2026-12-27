@@ -276,3 +276,7 @@ Poziomy: `primary`, `highschool`, `technical`. Kategorie: `sklad`, `erytrocyty`,
 ## Technologie
 
 React 19, TypeScript, Vite, czyste CSS (animacje CSS), ikony Lucide. Grafiki komórek i schematy – własne SVG. Dźwięki syntezowane w przeglądarce (Web Audio API) – brak plików zewnętrznych.
+
+## Dostępność
+
+Stan dostępności (WCAG 2.2 AA) opisuje [DOSTEPNOSC.md](DOSTEPNOSC.md).
