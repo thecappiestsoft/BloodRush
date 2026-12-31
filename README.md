@@ -156,6 +156,12 @@ Bez zmian w kodzie nauczyciel może:
 - **edytować bazę zadań**: dodawać, zmieniać, usuwać zadania (prawda/fałsz, szybki wybór, kto nie pasuje, pary, sortowanie), przypisywać je do kategorii i poziomów, **eksportować i importować JSON**,
 - przeglądać wyniki i eksportować je do CSV.
 
+## Program na Windows, macOS i Linux
+
+Gotowe wersje, które działają bez internetu i przeglądarki, są w [wydaniach](https://github.com/thecappiestsoft/BloodRush/releases/latest). Nie mają płatnego podpisu, więc przy pierwszym uruchomieniu system pokaże ostrzeżenie.
+
+Buduje je GitHub Actions z folderu [`desktop/`](desktop): podnieś wersję w `desktop/package.json`, scal zmianę i dodaj tag z tym samym numerem, np. `v1.0.1`. Paczki trafią do szkicu wydania.
+
 ## Dostępność
 
 - każde przeciąganie ma alternatywę: **kliknij element, potem cel** (działa też z klawiatury: Enter/Spacja),
